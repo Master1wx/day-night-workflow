@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "required": ["verdict", "summary", "issues"],
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": ["pass", "reject", "design_blocked"]
+    },
+    "summary": { "type": "string" },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["severity", "location", "problem", "fix_suggestion"],
+        "properties": {
+          "severity": { "type": "string", "enum": ["blocker", "major", "minor"] },
+          "location": { "type": "string" },
+          "problem": { "type": "string" },
+          "fix_suggestion": { "type": "string" }
+        }
+      }
+    }
+  }
+}

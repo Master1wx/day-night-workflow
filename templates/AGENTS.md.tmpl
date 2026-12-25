@@ -1,0 +1,44 @@
+# AGENTS.md — 项目工作流与工程硬规矩
+
+> 本文件由 Antigravity（Gemini-Lead）与 Codex 在每次会话启动时自动读取。
+> 这里只写**本仓库硬边界与工作流纪律**，通用研发流程见全局 Skill `day-night-workflow`。
+
+## 1. 工作流状态中枢（单一事实源）
+
+- 任务清单与状态唯一事实源：`.workflow/prd.json`（夜间仅允许外环脚本修改任务状态）
+- 人类进度勾选看板：`.workflow/TASKS.md`（由脚本自动渲染，禁止手工修改）
+- 跨会话工程记忆：`.workflow/progress.txt`（每个任务完成后追加 3～5 行）
+- 晨间验收简报：`.workflow/MORNING_REPORT.md`
+- 权限审批审计日志：`.workflow/logs/audit_permissions.log`
+
+## 2. 模型与协作分工（夜间全通道零 Claude）
+
+- 白天架构设计：`antigravity/gemini-4-neon` (`high`)
+- 白天架构复审（必走）：`codex/gpt-6.2-sol` (`high`)
+- 夜间常规开发自测：`codex/gpt-6.2-sol` (`high`)，额度宽裕时由 Gemini 分担
+- 夜间返工攻坚（第 2～3 轮）：`codex/gpt-6.2-astra` (`xhigh`)
+- 第三轮仍有代码或测试问题时，专项攻坚最多再开两轮独立 Astra xhigh 会话。逐项复现和修复，所有验收要求和门禁保持不变。专项轮次用尽后等待人工处理。
+- 夜间开发备选：`cursor/grok-4.7` (`xhigh`)，仅用于写代码；Gemini 开发时由 Codex Sol 审码
+- 代码审核与白盒测试：`antigravity/gemini-4-neon` (`high`)
+- 黑盒测试：`antigravity/gemini-4-carbon` (`medium`)
+
+## 3. 安全与隔离硬红线
+
+1. **禁止改主干与远端推送**：夜间或自动执行仅允许在 `auto/nightly-*` 隔离分支提交，严禁 `git push`、`--force`、`reset --hard`。
+2. **禁止污染真实宿主机环境**：所有会写盘的测试、安装、部署演练必须把 `HOME` / `USERPROFILE` / `APPDATA` 指向临时沙盒目录。
+   验收脚本及其加载的仓内代码按宿主账号权限运行，临时目录与环境白名单只隔离默认写入位置与继承变量，试跑限于可信项目与无生产凭据账号。
+3. **禁止越界修改**：开发 Agent 只能修改当前任务 `prd.json` 中 `allowed_paths` 允许的路径；严禁改动上游未授权的他人代码目录。
+4. **测过 ≠ 测住**：新增修复或功能必须提供实跑验证命令与真实输出；涉及不可运行条件必须标 `SKIP`，禁止伪装成 `PASS`。
+5. **规矩必配脚本**：凡是需要长期遵守的检查项，逐步固化为可执行脚本接入提交门禁，不靠口头记忆。
+
+## 4. 项目特有约束（按项目逐步补充）
+
+- 参考基线目录（只读，不直接改动）：`<按项目填写>`
+- 目标开发目录：`<按项目填写>`
+- 提交门禁命令：`<按项目填写，如 python3 tools/precommit.py>`
+
+## 产品计划和体验验收
+
+- 新功能规划先单独交付 B 分支线稿和 C 交互原型。两份都要，按场景编号对照。功能版本和技术差异另见 .workflow/PRODUCT.md。
+- .workflow/product.json 是可讨论的设计稿。只执行 prd.json 与它所引用的已确认基线。任务通过不能替代真实用户场景验收。
+- 开发、审码与测试不能自行降低目标。确认原体验受限时，提交 design_blocked 和证据，由独立架构会话核实。设计受阻和待决策项须由用户决定后重新验收。

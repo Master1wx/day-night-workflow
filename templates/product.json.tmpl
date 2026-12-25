@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "title": "服务中心 · 设备借用",
+  "version": "v1",
+  "goal": "预约办公设备，提交申请后按受理编号跟踪审核进度。",
+  "environment": {
+    "chrome": "browser",
+    "title": "员工服务中心",
+    "address": "service.local / equipment",
+    "initial_state": {"device": "会议平板", "ticket": "RQ-1042", "status": "待提交"},
+    "state_labels": {"device": "设备", "ticket": "单号", "status": "申请状态"}
+  },
+  "scenes": [
+    {
+      "id": "S01",
+      "action": "提交申请",
+      "given": "按需选择设备和配件，星号为必填项。",
+      "interaction": "form",
+      "stage": {
+        "title": "设备借用申请",
+        "fields": [
+          {"name": "applicant", "label": "申请人", "required": true, "placeholder": "填写姓名"},
+          {"name": "item", "label": "借用设备", "type": "select", "options": ["会议平板", "投影仪", "相机"], "value": "会议平板", "required": true},
+          {"name": "reason", "label": "用途", "type": "textarea", "placeholder": "例如，客户现场演示"},
+          {"name": "adapter", "label": "随附转接器", "type": "switch", "value": true},
+          {"name": "agree", "label": "确认按期归还", "type": "checkbox", "required": true}
+        ],
+        "submit": "提交申请"
+      },
+      "cases": [
+        {
+          "id": "S01-OK",
+          "when": "信息完整",
+          "expect": "提交成功，获得受理编号",
+          "then": "查看进度",
+          "next": "S02",
+          "state": "待确认",
+          "demo": {
+            "trigger": "valid",
+            "receipt": "{{applicant}}，已受理你的{{item}}借用申请。编号 {{ticket}}",
+            "state_patch": {"device": "{{item}}", "status": "审核中"},
+            "current": {"receipt": "服务暂未开放，申请未送出。"}
+          }
+        },
+        {
+          "id": "S01-ERR",
+          "when": "缺少必填项",
+          "expect": "定位未填写项，保留输入",
+          "then": "补充后重试",
+          "next": "S01",
+          "state": "待确认",
+          "demo": {"trigger": "invalid", "receipt": "请补齐标红项，其他内容已保留。"}
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "action": "查看进度",
+      "given": "按设备名或受理编号搜索，打开详情查看下一步。",
+      "interaction": "table",
+      "stage": {
+        "columns": ["编号", "设备", "状态"],
+        "rows": [
+          {"编号": "{{ticket}}", "设备": "{{device}}", "状态": "{{status}}"},
+          {"编号": "RQ-1031", "设备": "显示器", "状态": "已归还"},
+          {"编号": "RQ-1026", "设备": "会议平板", "状态": "已通过"}
+        ],
+        "actions": ["detail"]
+      },
+      "cases": [
+        {
+          "id": "S02-WAIT",
+          "when": "查看本次申请",
+          "expect": "看见当前进度和后续安排",
+          "then": "稍后刷新",
+          "state": "待确认",
+          "demo": {"trigger": "detail", "row": "{{ticket}}", "receipt": "{{device}} · {{status}}。审核通过后可到前台领取。"}
+        }
+      ]
+    }
+  ],
+  "comparison": []
+}

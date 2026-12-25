@@ -1,0 +1,64 @@
+{
+  "type": "object",
+  "required": [
+    "summary",
+    "decisions"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string"
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "index",
+          "root",
+          "kind",
+          "evidence",
+          "repair",
+          "test",
+          "scenario",
+          "progress"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer"
+          },
+          "root": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "new_required",
+              "new_scenario",
+              "partial_progress",
+              "stalled",
+              "evidence_gap",
+              "overdesign",
+              "uncertain",
+              "design_blocked"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "repair": {
+            "type": "string"
+          },
+          "test": {
+            "type": "string"
+          },
+          "scenario": {
+            "type": "string"
+          },
+          "progress": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

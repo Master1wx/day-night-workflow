@@ -1,0 +1,32 @@
+{
+  "type": "object",
+  "required": [
+    "verdict",
+    "summary",
+    "evidence",
+    "alternative",
+    "impact"
+  ],
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "retry",
+        "design_blocked",
+        "review_required"
+      ]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "evidence": {
+      "type": "string"
+    },
+    "alternative": {
+      "type": "string"
+    },
+    "impact": {
+      "type": "string"
+    }
+  }
+}

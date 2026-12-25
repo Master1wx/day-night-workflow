@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "required": ["status", "summary", "changed_files", "verify_commands", "notes"],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["done", "blocked", "blocked_env", "design_blocked"]
+    },
+    "summary": { "type": "string" },
+    "changed_files": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "verify_commands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["cmd", "exit_code", "summary"],
+        "properties": {
+          "cmd": { "type": "string" },
+          "exit_code": { "type": "integer" },
+          "summary": { "type": "string" }
+        }
+      }
+    },
+    "notes": { "type": "string" }
+  }
+}

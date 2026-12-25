@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "project": "{{PROJECT_NAME}}",
+  "batch_id": "init",
+  "updated_at": "",
+  "branch": "",
+  "tasks": [
+    {
+      "id": "T01",
+      "title": "示例任务：替换为真实需求切片（完成后可删改）",
+      "depends_on": [],
+      "requires_target": false,
+      "allowed_paths": [],
+      "acceptance": [
+        "明确可客观验证的验收条件 1",
+        "明确可客观验证的验收条件 2"
+      ],
+      "verify_cmd": "echo 'replace with real verify command'",
+      "max_rounds": 3,
+      "status": "disabled",
+      "rounds_used": 0,
+      "current_stage": "",
+      "stages": {
+        "dev_selftest": "pending",
+        "code_review": "pending",
+        "blackbox_test": "pending",
+        "whitebox_test": "pending",
+        "precommit": "pending"
+      },
+      "commit": "",
+      "last_error": "",
+      "log_path": "",
+      "blackbox_entrypoint": "示例：启动公开发布的可执行产物后，通过 --help 检查 CLI 入口",
+      "allow_full_repo": false,
+      "allow_empty_commit": false
+    }
+  ],
+  "base_ref": "",
+  "base_sha": "",
+  "stop_reason": ""
+}

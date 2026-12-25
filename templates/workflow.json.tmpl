@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "project_name": "{{PROJECT_NAME}}",
+  "branch_prefix": "auto/nightly-",
+  "forbid_git_push": true,
+  "forbid_main_branch": [
+    "main",
+    "master"
+  ],
+  "sandbox_root_prefix": "/tmp/wf_sandbox_",
+  "readonly_reference_paths": [],
+  "precommit_cmd": "",
+  "limits": {
+    "default_max_rounds": 3,
+    "specialist_rounds": 2,
+    "new_issue_rounds": 7,
+    "step_timeout_minutes": 20,
+    "batch_max_hours": 8,
+    "target_retry_wait_seconds": 30
+  },
+  "quota": {
+    "enabled": true,
+    "min_5h_remaining_pct": 5,
+    "min_weekly_remaining_pct": 5,
+    "min_cursor_remaining_pct": 5,
+    "codex_reserve_for_escalation_pct": 35,
+    "codex_reserve_weekly_pct": 25,
+    "gemini_reserve_for_review_pct": 40,
+    "gemini_reserve_weekly_pct": 30,
+    "gemini_assist_min_5h_pct": 70,
+    "gemini_assist_min_weekly_pct": 50,
+    "gemini_assist_lead_pct": 15,
+    "reset_buffer_seconds": 60,
+    "max_sleep_minutes": 360,
+    "manual_reset_wait_minutes": 0
+  },
+  "models": {
+    "arch_design": {
+      "provider": "antigravity/gemini-4-neon",
+      "thinking": "high",
+      "mode": "auto"
+    },
+    "arch_review": {
+      "provider": "codex/gpt-6.2-sol",
+      "thinking": "high",
+      "mode": "auto-review"
+    },
+    "dev_primary": {
+      "provider": "codex/gpt-6.2-sol",
+      "thinking": "high",
+      "mode": "auto-review"
+    },
+    "dev_escalated": {
+      "provider": "codex/gpt-6.2-astra",
+      "thinking": "xhigh",
+      "mode": "auto-review"
+    },
+    "code_review": {
+      "provider": "antigravity/gemini-4-neon",
+      "thinking": "high",
+      "mode": "auto"
+    },
+    "blackbox_test": {
+      "provider": "antigravity/gemini-4-carbon",
+      "thinking": "medium",
+      "mode": "auto"
+    },
+    "whitebox_test": {
+      "provider": "antigravity/gemini-4-neon",
+      "thinking": "high",
+      "mode": "auto"
+    }
+  },
+  "model_fallbacks": {
+    "dev_gemini": {
+      "provider": "antigravity/gemini-4-neon",
+      "thinking": "high",
+      "mode": "auto"
+    },
+    "dev_cursor": {
+      "provider": "cursor/grok-4.7",
+      "thinking": "xhigh",
+      "mode": "agent"
+    },
+    "review_codex": {
+      "provider": "codex/gpt-6.2-sol",
+      "thinking": "high",
+      "mode": "auto-review"
+    }
+  },
+  "permissions": {
+    "green_command_prefixes": [
+      "git status",
+      "git diff",
+      "git log",
+      "ls ",
+      "rg ",
+      "cat ",
+      "head ",
+      "tail "
+    ],
+    "red_patterns": [
+      "git push",
+      "git reset --hard",
+      "git clean -fd",
+      "sudo ",
+      "rm -rf /",
+      "~/.ssh",
+      "~/.cursor"
+    ],
+    "yellow_policy_night": "deny_and_record"
+  },
+  "remote_target": {
+    "enabled": false,
+    "host_label": "",
+    "server_id": "",
+    "sandbox_dir": ""
+  },
+  "paseo": {
+    "home": "",
+    "host": "",
+    "workspace_id": ""
+  }
+}
