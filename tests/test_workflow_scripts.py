@@ -2324,6 +2324,20 @@ class WorkflowTests(unittest.TestCase):
         self.assertNotIn("dev_selftest", stages)
         self.assertEqual(git(self.repo, "show", "HEAD:base.txt").stdout, "first candidate\n")
 
+    def test_resume_candidate_tolerates_umask_group_write_bit(self):
+        self.assertEqual(
+            nightly_loop.canonical_file_digest([0o100644, "abc"]),
+            nightly_loop.canonical_file_digest([0o100664, "abc"]),
+        )
+        self.assertNotEqual(
+            nightly_loop.canonical_file_digest([0o100644, "abc"]),
+            nightly_loop.canonical_file_digest([0o100755, "abc"]),
+        )
+        self.assertNotEqual(
+            nightly_loop.canonical_file_digest([0o100644, "abc"]),
+            nightly_loop.canonical_file_digest(["link", "abc"]),
+        )
+
     def test_recover_preserves_resumable_candidate_after_unconfirmed_review_launch(self):
         self.init()
         self.tasks(dict(id="A"))

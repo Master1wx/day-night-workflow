@@ -540,6 +540,13 @@ def file_digest(path):
     return (path.stat().st_mode, digest.hexdigest())
 
 
+def canonical_file_digest(item):
+    mode, digest = item[0], item[1]
+    if isinstance(mode, int) and stat.S_ISREG(mode):
+        return [0o100755 if mode & 0o111 else 0o100644, digest]
+    return [mode, digest]
+
+
 def feedback_excerpt(logfile, limit=8192):
     with logfile.open("rb") as stream:
         head = stream.read(limit)
@@ -1530,7 +1537,8 @@ class NightlyBatch:
             git(self.repo, "apply", "--check", str(diff))
             git(self.repo, "apply", str(diff))
         self.check_paths(task)
-        if {name: list(file_digest(self.repo / name)) for name in paths} != summary["files"]:
+        if ({name: canonical_file_digest(file_digest(self.repo / name)) for name in paths}
+                != {name: canonical_file_digest(info) for name, info in summary["files"].items()}):
             raise WorkspaceChanged("复原后的文件与原候选记录不符")
         if for_rework:
             self.log(task, "已核验并接续被打回的候选 " + attempt_id + " · " + tree + "，须修复后重走全部门禁")
