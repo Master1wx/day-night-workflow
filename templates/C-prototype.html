@@ -625,9 +625,11 @@ function terminalStage(root,s,cases,target){
   act(c,(r,msg,now)=>{
    outBox.replaceChildren();
    const code=r.exit_code??(now?1:0);
+   const joined=lines(r.output||msg).map(x=>format(x)).join('\n');
+   const hookDenied=code===0&&/"(?:continue"\s*:\s*false|permission"\s*:\s*"deny")/.test(joined);
    runLabel.textContent=(now?'[旧版现状] ':'[目标效果] ')+c.id+' · '+c.when;
-   pill.textContent=code?'✕ 已拒绝/报错 · exit '+code:'✓ 执行成功 · exit '+code;
-   pill.className='term-pill '+(code?'err':'ok');
+   pill.textContent=code?'✕ 已拒绝/报错 · exit '+code:hookDenied?'🛡️ Hook 已拦截 · exit 0':'✓ 执行成功 · exit '+code;
+   pill.className='term-pill '+(code||hookDenied?'err':'ok');
    add(outBox,'div',prompt+' '+value,'term-line dim');
    const outLines=[];
    for(const text of lines(r.output||msg)){
